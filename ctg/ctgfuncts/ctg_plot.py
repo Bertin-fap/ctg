@@ -192,7 +192,10 @@ def stat_sorties_club(path_sorties_club, ctg_path, ylim=None, file_label=None,ye
     plt.xlabel('')
     plt.tick_params(axis='x', rotation=90,labelsize=15)
     plt.tick_params(axis='y',labelsize=15)
-    type_sortie = f'{os.path.split(path_sorties_club)[-1]}  ({str(year)})\n'
+    sortie = os.path.split(path_sorties_club)[-1]
+    if sortie == 'SORTIES DU JEUDI' :
+        sortie = 'SORTIES DU JEUDI et JOURS FERIES'
+    type_sortie = f'{sortie}  ({str(year)})\n'
     type_sortie = type_sortie  + f'Nombre total de participations : {nombre_total_participations}, nombre_sorties_effectuees : {nombre_sorties_effectuees}'
     plt.title(type_sortie,fontsize=15,pad=50)
 
