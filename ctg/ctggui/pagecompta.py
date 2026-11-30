@@ -5,6 +5,7 @@ import tkinter as tk
 import tkinter.messagebox
 from pathlib import Path
 from tkinter import filedialog
+from tkinter import ttk
 
 
 from tkcalendar import Calendar
@@ -44,11 +45,11 @@ def create_compta(self,master, page_name, institute, ctg_path):
         if variable_year.get() == '':
             tkinter.messagebox.showwarning("WARNING", "Vous devez la date de l'opération")
             return
-            
+       
         ymd= f'{variable_year.get()}{str(variable_month.get()).zfill(2)}{str(variable_jour.get()).zfill(2)}'
         somme = somme_value.get()  
         somme = str("%.2f" % (float( somme.replace(',','.')))).replace('.',',')
-        create_justificatif(ymd,variable_year.get(),nom_operation.get(),somme)
+        create_justificatif(ymd,variable_year.get(),nom_operation.get(),somme,variable_compte.get())
         
     
     def _create_sg2xlsx():
@@ -72,6 +73,8 @@ def create_compta(self,master, page_name, institute, ctg_path):
     variable_jour.set('')
     variable_month = tk.StringVar(self)
     variable_month.set('')
+    variable_compte = tk.StringVar(self)
+    variable_compte.set('')
    
     
     ### Gestion du calendrier
@@ -93,7 +96,22 @@ def create_compta(self,master, page_name, institute, ctg_path):
     nom_operation = tk.StringVar()
     textbox1 = tk.Entry(self, textvariable=nom_operation)
     place_after(operation, textbox1,dy =0) 
-
+    
+    ## Compte
+    label = ttk.Label(self,text="Choix du compte :")
+    place_bellow(cal,label,dx=350,dy=50)
+    i = 0
+    for c in ['courant','séjour']:
+        r = ttk.Radiobutton(
+            self,
+            text=c,
+            value=c,
+            variable=variable_compte
+    )
+        place_bellow(cal,r,dx=500,dy=50+i*50)
+        i += 1
+        
+    
     ## Somme
     somme = tk.Label(self,text='Somme (€) :')
     place_bellow(cal,somme,dx=350,dy=200)

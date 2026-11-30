@@ -17,6 +17,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 import pandas
+from IPython.display import display
 
 # Internal imports
 from ctg.ctgfuncts.ctg_classes import EffectifCtg
@@ -55,7 +56,7 @@ def plot_ctg(ctg_path,year:str):
         dict_cyclo_l[ville[0]] = len(y)
     dict_cyclo = {k[0]:v for k,v in dict_cyclo.items()}
     kol = folium.Map(location=[45.2,5.7], tiles='openstreetmap', zoom_start=12)
-
+    #kol = folium.Map(location=[45.2,5.7], tiles = 'cartodb positron',zoom_start=12)
     long_genoble, lat_grenoble = dh.query("Ville=='GRENOBLE'")[['long','lat']].values.flatten()
     if trace_radius:
         folium.Circle(
@@ -107,7 +108,7 @@ def plot_ctg(ctg_path,year:str):
         
     file_html = output_path / Path(f"ctg_{year}.html")
     kol.save(file_html)
-
+    display(kol)
     info_title = "- Information -"
     info_text  = ("L'analyse de la localisation géographique des membres a été effectuée"
                   f"pour l'année {year} "
@@ -164,7 +165,7 @@ def stat_sorties_club(path_sorties_club, ctg_path, ylim=None, file_label=None,ye
     nombre_total_participations = sum([x[2] for x in lab])
     
     nombre_sorties_effectuees = len([x[2] for x in lab if x[2] != 0])
-
+    print(lab)
     dic_sexe = dict(M="Homme",F="Femme")
     dic_vae = dict(Oui="VAE",Non="Musculaire")
     df_total = df_total.replace({"Sexe": dic_sexe})

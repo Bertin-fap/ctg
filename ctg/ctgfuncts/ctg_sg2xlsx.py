@@ -43,9 +43,13 @@ def sg2xlsx():
             last_solde = last_solde + float(row['Débit'].replace(',','.').replace(' ',''))
         return last_solde
 
-    def get_solde_initial(year):
+    def get_solde_initial(year,compte):
         
-        root = root_finance / Path(str(year-1))  / Path(r"COMPTABILITE-COURANTE")
+        if compte == 'courant':
+            root = root_finance / Path(str(year-1))  / Path(r"COMPTABILITE-COURANTE")
+        else:
+            root = root_finance / Path(str(year-1))  / Path(r"COMPTABILITE-SEJOUR")
+        
         file = root / Path(f"CTG-Compta-{str(year-1)}.xlsx")
         df = pd.read_excel(file,
                           sheet_name=f"Ecritures{str(year-1)}")
@@ -56,7 +60,7 @@ def sg2xlsx():
         return solde_initial
         
 
-    def read_file_finance_ctg(year,solde_initial):
+    def read_file_finance_ctg(year,solde_initial,root):
         
         df = pd.read_excel(root / Path(f"CTG-Compta-{str(year)}.xlsx"),
                           sheet_name=f"Ecritures{str(year)}")
@@ -99,7 +103,13 @@ def sg2xlsx():
 
         with open(file_path, 'r') as file:
             lines = file.readlines()
-
+            
+        if "FR76 3000 3009 8400 0372 8116 557" in lines[1]:
+            compte = "voyages"
+        elif "FR76 3000 3010 0100 0372 7204 017" in lines[1]:
+            compte = "courant"
+        else:
+            compte = ""
         pattern = r'\d{2}/\d{2}/\d{4}'
         date_solde = re.findall(pattern, lines[3])
         date_solde_sg = datetime.datetime.strptime(date_solde[0],'%d/%m/%Y') 
@@ -107,16 +117,12 @@ def sg2xlsx():
         pattern = r'[\d\s,]{2,14}'
         solde = re.findall(pattern, lines[4])
         solde_sg = float(solde[0].replace(' ','').replace(',','.'))
-        return df,date_solde_sg,solde_sg
+        return df,date_solde_sg,solde_sg,compte
         
-    def move_file_sg(year,root_finance):
+    def move_file_sg(year):
         path_telechargement = Path.home() / Path('Downloads')
 
         files = [path_telechargement / Path(x) for x in os.listdir(path_telechargement) if re.search('\d{6}-\d{16}\.csv',x)]
-        #root = root_finance / Path(str(year))  / Path(r"COMPTABILITE-COURANTE\4_SOCIETE-GENERALE")
-
-        #for file in files:
-           #shutil.move(path_telechargement / Path(file), root / Path(file))
         return files
         
     global n,last_solde
@@ -125,14 +131,22 @@ def sg2xlsx():
     month = now.month
     if month == 11 or month == 12:
         year = year + 1
+    
     root_finance = Path.home() / Path(gg.nextcloud) / Path(r"BASE_FINANCES_CTG")
     root = root_finance / Path(str(year))  / Path(r"COMPTABILITE-COURANTE")
     
-    list_of_files = move_file_sg(year,root_finance)
+    list_of_files = move_file_sg(year)
 
-    solde_initial = get_solde_initial(year)
-    n,last_date, last_solde = read_file_finance_ctg(year,solde_initial)
-    df,date_solde_sg,solde_sg = read_file_sg(list_of_files)
+    df,date_solde_sg,solde_sg,compte = read_file_sg(list_of_files)
+    
+    if compte == 'courant':
+        root = root_finance / Path(str(year))  / Path(r"COMPTABILITE-COURANTE")
+    else:
+        root = root_finance / Path(str(year))  / Path(r"COMPTABILITE-SEJOUR")
+    
+    solde_initial = get_solde_initial(year,compte)
+    n,last_date,last_solde = read_file_finance_ctg(year,solde_initial,root)
+    print(root,last_solde)
     if len(df["Date"]) == 0:
         messagebox.showinfo("showinfo", 'pas de  mouvements bancaires détectés')
         return

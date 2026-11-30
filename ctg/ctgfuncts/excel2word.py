@@ -27,65 +27,8 @@ from docx.shared import Cm, Emu, Inches, Mm
 import qrcode
 
 import ctg.ctggui.guiglobals as gg
+from ctg.ctgfuncts.ctg_classes import EffectifCtg
 
-
-
-
-class EffectifCtg():
-
-
-    def __init__(self,year:str,path_effectif:pathlib.WindowsPath):
-
-        
-        self.year = year
-        self.path_effectif = path_effectif
-        
-        # get effectif of the year year
-        path_root = self.path_effectif / Path(str(year))
-        print (path_root)
-        df = pd.read_excel(path_root / Path('effectif_ffct_'+str(year)+'.xlsx'))
-        if 'Ville' not in df.columns:
-            df['Ville'] = df['Adresse'].apply(lambda row: re.split(r'\s+\d{5,6}\s+', row)[-1])
-        if 'Nom' not in df.columns:
-            df['Nom'] = df['Nom, Prénom'].apply(lambda row: re.split('\s+', row)[1])
-            df['Prénom'] = df['Nom, Prénom'].apply(lambda row: re.split('\s+', row)[2])
-            df['Sexe'] = df['Sexe'].apply(lambda row:row[0])
-            df = df.rename(columns={'N°': 'N° Licencié',})
-        
-        self.effectif = df      # effectif year
-        self.effectif = self.correction_effectif()
-        self.effectif = self.add_membres_sympathisants()
-        
-    def correction_effectif(self):
-        path_root = self.path_effectif / Path(str(self.year))
-        correction_effectif = pd.read_excel(path_root/Path('correction_effectif.xlsx'))
-        correction_effectif.index = correction_effectif['N° Licencié']
-        for num_licence in correction_effectif.index:
-            idx = self.effectif[self.effectif["N° Licencié"]==num_licence].index
-            self.effectif.loc[idx,'Prénom'] = correction_effectif.loc[num_licence,'Prénom']
-            self.effectif.loc[idx,'Nom'] = correction_effectif.loc[num_licence,'Nom']
-        return self.effectif
-
-    def add_membres_sympathisants(self):
-        path_root = self.path_effectif / Path(str(self.year))
-        file_path = path_root / Path('membres_sympatisants.xlsx')
-        
-        if os.path.isfile(file_path):
-            membres_sympathisants_df = pd.read_excel(file_path)
-            membres_sympathisants_df = membres_sympathisants_df[['N° Licencié',
-                                                                 'Nom',
-                                                                 'Prénom',
-                                                                 'Sexe',
-                                                                 'Pratique VAE',
-                                                                 'E-mail']]
-            
-            effectif_tot = pd.concat([self.effectif, membres_sympathisants_df], ignore_index=True, axis=0)
-            effectif_tot['Prénom'] = effectif_tot['Prénom'].str.replace(' ','-')
-
-            return effectif_tot
-            
-        else:
-            return self.effectif
             
 nfc = functools.partial(unicodedata.normalize,'NFD')
 convert_to_ascii = lambda text : nfc(text). \
@@ -200,11 +143,11 @@ def get_tel (df, nom, prenom , year):
     """
     Gets the phone number of prenom nom from the CTG gilda list
     """
-
+    print(nom,prenom)
     dg = df.query('Nom==@nom and Prénom==@prenom')
     num_portable = dg["N° Portable"].tolist()[0]
     if num_portable == 0:
-        num_portable = dg["Tel fixe"].tolist()[0]
+        num_portable = dg["N° Tél"].tolist()[0]
     num_portable = normalize_num_tel(num_portable)
     
     return num_portable
@@ -216,7 +159,7 @@ def get_courriel(df, nom, prenom):
     """
 
     dg = df.query('Nom==@nom and Prénom==@prenom')
-    email = dg["Adresse email"].tolist()[0]
+    email = dg["E-mail"].tolist()[0]
 
     return email
 
@@ -227,8 +170,8 @@ def read_effectif(path_effectif, year):
     df = EffectifCtg(year,path_effectif).effectif
    
     
-    df["Tel fixe"] = df["Tel fixe"].fillna(0)
-    df["N° Portable"] = df["Tel portable"].fillna(0)
+    df["N° Tél"] = df["N° Tél"].fillna(0)
+    df["N° Portable"] = df["N° Portable"].fillna(0)
     
     return df
     

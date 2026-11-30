@@ -1,4 +1,4 @@
-__all__ = ['inscrit_sejour','search_adherent']     
+__all__ = ['inscrit_sejour','search_adherent','search_name','correct_name']     
 
 from pathlib import Path
 import datetime

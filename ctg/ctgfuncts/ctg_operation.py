@@ -14,10 +14,19 @@ from win32com import client
 import ctg.ctggui.guiglobals as gg
 
 
-def create_justificatif(ymd,year,intitulle,somme):
+def create_justificatif(ymd,year,intitulle,somme,compte):
     ctg_path_finance =Path.home() / Path(gg.nextcloud) 
-    ctg_path_finance = ctg_path_finance / Path('BASE_FINANCES_CTG') / Path(str(year)) / Path('COMPTABILITE-COURANTE')
-    ctg_path_finance = ctg_path_finance / Path('1_JUSTIFICATIFS COMPTABILITE COURANTE/Temp') 
+    now = datetime.now()
+    year = now.year
+    month = now.month
+    if month == 11 or month == 12:
+        year = year + 1
+    if compte == 'courant':
+        ctg_path_finance = ctg_path_finance / Path('BASE_FINANCES_CTG') / Path(str(year)) / Path('COMPTABILITE-COURANTE')
+        ctg_path_finance = ctg_path_finance / Path('1_JUSTIFICATIFS COMPTABILITE COURANTE/Temp')
+    else:
+        ctg_path_finance = ctg_path_finance / Path('BASE_FINANCES_CTG') / Path(str(year)) / Path('COMPTABILITE-SEJOUR')
+        ctg_path_finance = ctg_path_finance / Path('1_JUSTIFICATIFS COMPTABILITE SEJOURS/Temp')
     
     if os.path.isdir(ctg_path_finance):
 
