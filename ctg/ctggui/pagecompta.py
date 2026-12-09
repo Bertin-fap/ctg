@@ -64,7 +64,8 @@ def create_compta(self,master, page_name, institute, ctg_path):
             tkinter.messagebox.showwarning("WARNING", "Vous devez la date de l'action")
             return
         year = variable_year.get()
-        synthese_finance(year)
+        month = variable_month.get()
+        synthese_finance(year,month,variable_compte.get())
         
          
     variable_year = tk.StringVar(self)

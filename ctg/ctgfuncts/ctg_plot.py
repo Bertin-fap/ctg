@@ -17,7 +17,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 import pandas
-from IPython.display import display
 
 # Internal imports
 from ctg.ctgfuncts.ctg_classes import EffectifCtg
@@ -108,7 +107,7 @@ def plot_ctg(ctg_path,year:str):
         
     file_html = output_path / Path(f"ctg_{year}.html")
     kol.save(file_html)
-    display(kol)
+
     info_title = "- Information -"
     info_text  = ("L'analyse de la localisation géographique des membres a été effectuée"
                   f"pour l'année {year} "

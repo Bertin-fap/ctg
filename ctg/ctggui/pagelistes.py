@@ -12,6 +12,7 @@ import pandas as pd
 
 from ctg.ctgfuncts.make_list_adherents import make_list_emargement
 from ctg.ctgfuncts.make_list_adherents import make_list_adherents
+from ctg.ctgfuncts.framadate2excel import framadate2excel
 
 from ctg.ctgfuncts.ctg_classes import EffectifCtg
 from ctg.ctggui.guitools import place_after
@@ -35,7 +36,9 @@ def create_listes(self,master, page_name, institute, ctg_path):
     def _create_liste_rando():
         make_list_adherents(ctg_path)
         
-        
+    def _dataframe2excel():
+        current_year = datetime.datetime.now().year
+        framadate2excel(ctg_path,current_year)
     
            
     variable_year = tk.StringVar(self)
@@ -71,3 +74,9 @@ def create_listes(self,master, page_name, institute, ctg_path):
                                 command = _create_liste_rando)
 
     place_bellow(liste_emargement_button,liste_rando_button,dx=0,dy=10)
+    
+    framadate2excel_button = tk.Button(self,
+                             text = "dataframe to Excel",
+                             command = _dataframe2excel)
+
+    place_bellow(liste_rando_button,framadate2excel_button,dx=0,dy=10)

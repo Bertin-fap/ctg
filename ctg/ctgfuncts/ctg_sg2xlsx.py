@@ -207,7 +207,7 @@ def sg2xlsx():
     txt = txt + f"l'erreur sur lesolde est de : {erreur_solde} €"
     messagebox.showinfo("showinfo", txt)
  
-def synthese_finance(year) :
+def synthese_finance(year,month,variable_compte) :
     
     def normalize_number(x):
         if isinstance(x,str): 
@@ -217,9 +217,16 @@ def synthese_finance(year) :
     def filter_next_search(data, target):
         result = next(filter(lambda tup: target in tup, data), None)
         return result
+    year = int(year)
+    month = int(month)
+    if month == 11 or month == 12:
+        year = year + 1   
         
     root_finance = Path.home() / Path(gg.nextcloud) / Path(r"BASE_FINANCES_CTG")
-    root_finance = root_finance / Path(str(year))  / Path(r"COMPTABILITE-COURANTE")
+    if variable_compte=="courant":
+        root_finance = root_finance / Path(str(year))  / Path(r"COMPTABILITE-COURANTE")
+    else:
+        root_finance = root_finance / Path(str(year))  / Path(r"COMPTABILITE-SEJOUR")
     file = root_finance / Path(f'CTG-Compta-{str(year)}.xlsx')
     
     df = pd.read_excel(file,sheet_name=f"Ecritures{str(year)}")

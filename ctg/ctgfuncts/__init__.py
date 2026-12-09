@@ -15,3 +15,4 @@ from ctg.ctgfuncts.ctg_sg2xlsx import *
 from ctg.ctgfuncts.ctg_ffvelo_adhesion import *
 from ctg.ctgfuncts.ctg_operation import *
 from ctg.ctgfuncts.ctg_count_participation import *
+from ctg.ctgfuncts.framadate2excel import *
