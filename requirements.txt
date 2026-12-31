@@ -13,3 +13,4 @@ docxcompose
 qrcode
 tkcalendar
 PyPDF2
+xlsxwriter

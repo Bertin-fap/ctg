@@ -9,6 +9,7 @@ import glob
 import os
 import re
 import shutil
+from functools import reduce
 
 import pandas as pd
 import numpy as np
@@ -44,7 +45,7 @@ def sg2xlsx():
         return last_solde
 
     def get_solde_initial(year,compte):
-        
+        print('----compte-----',compte)
         if compte == 'courant':
             root = root_finance / Path(str(year-1))  / Path(r"COMPTABILITE-COURANTE")
         else:
@@ -125,6 +126,29 @@ def sg2xlsx():
         files = [path_telechargement / Path(x) for x in os.listdir(path_telechargement) if re.search('\d{6}-\d{16}\.csv',x)]
         return files
         
+    def write_dataframe(df,file):
+        
+        df = df.fillna('')
+        idx = []
+        txt_list = []
+        for i,t in enumerate(df['Date'].tolist()):  
+            if t != '':  idx.append(i)
+        indices = idx[1:]
+        input = df["Nature de l'opération"].tolist()
+        output = []
+        reduce(lambda x, y: output.append(input[x:y]) or y, indices + [len(input)], 0)
+        output = ["\u000A".join(chunk) for chunk in output]
+        df = df.drop(df[df['Date'] == ''].index)
+        df["Nature de l'opération"] = output
+        print(df)
+        
+        with pd.ExcelWriter(file, engine='xlsxwriter') as writer:
+            df.to_excel(writer, sheet_name='Sheet1')
+            workbook  = writer.book
+            worksheet = writer.sheets['Sheet1']
+            cell_format = workbook.add_format({'text_wrap': True})
+            worksheet.set_column('A:Z', cell_format=cell_format)
+        
     global n,last_solde
     now = datetime.datetime.now()
     year = now.year
@@ -193,12 +217,13 @@ def sg2xlsx():
             'Objet',
             'm']]
     file = root / Path("SG.xlsx")
-    try:
-        df.to_excel(file,index=None)
-    except PermissionError:
-        txt = "Le fichier SG.xlsx ouvert, fermer ce fichier et recommancer"
-        messagebox.showinfo("showinfo", txt)
-        return
+    write_dataframe(df,file)
+    #try:
+    #    df.to_excel(file,index=None)
+    #except PermissionError:
+    #    txt = "Le fichier SG.xlsx ouvert, fermer ce fichier et recommancer"
+    #    messagebox.showinfo("showinfo", txt)
+    #    return
         
         
     erreur_solde = round(solde_sg - [x for x in df['Solde'].tolist() if x != ''][-1],2)
